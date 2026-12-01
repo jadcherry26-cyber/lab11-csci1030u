@@ -11,36 +11,79 @@ import socket
 
 
 async def gather_doubled(numbers):
-    # Outline (write your plan here first):
-    #   ...
-    # TODO (Part 1, async): run one async task per number that returns n * 2, all
-    #   CONCURRENTLY with asyncio.gather, and return the results as a list in the same
-    #   order as `numbers`.
-    pass
+    # Outline:
+    # 1. Create a small async function that doubles one number.
+    # 2. Create one task for each number in the list.
+    # 3. Use asyncio.gather() to run all tasks concurrently.
+    # 4. Return the collected results.
+    async def double_one(n):
+        return n * 2
+
+    results = await asyncio.gather(
+        *(double_one(n) for n in numbers)
+    )
+
+    return results
 
 
 async def fastest(jobs):
     # Outline:
-    #   ...
-    # TODO (Part 2, async): `jobs` is a list of (label, delay) pairs. Start them all
-    #   concurrently - each one just does `await asyncio.sleep(delay)` - and return the
-    #   label of the FIRST job to finish. (Hint: asyncio.as_completed.)
-    pass
+    # 1. Create an async function that runs one job.
+    # 2. Make it sleep for the job's delay.
+    # 3. Return the job's label.
+    # 4. Create tasks for every job.
+    # 5. Use asyncio.as_completed() to check jobs as they finish.
+    # 6. Return the label of the first completed job.
+
+    async def run_job(label, delay):
+        await asyncio.sleep(delay)
+        return label
+
+    tasks = [
+        asyncio.create_task(run_job(label, delay))
+        for label, delay in jobs
+    ]
+
+    for task in asyncio.as_completed(tasks):
+        result = await task
+        return result
 
 
 def echo_once(host, port, message):
     # Outline:
-    #   ...
-    # TODO (Part 3, sockets): open a TCP socket and connect to (host, port). Send
-    #   `message` (encode it to bytes first), receive the server's reply, and return it
-    #   as a string. (Hint: socket.socket, .connect, .sendall, .recv, .decode.)
-    pass
+    # 1. Create a TCP socket.
+    # 2. Connect to the server.
+    # 3. Encode and send the message.
+    # 4. Receive the response.
+    # 5. Decode and return the response.
+    # 6. Close the socket.
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+        client.connect((host, port))
+        client.sendall(message.encode())
+        reply = client.recv(1024)
+        return reply.decode()
 
 
 def main():
-    # Optional scratch space - try the async parts here, e.g.:
-    # print(asyncio.run(gather_doubled([1, 2, 3, 4])))   # [2, 4, 6, 8]
-    pass
+    # PART 1: Test gather_doubled
+    numbers = [1, 2, 3, 4]
+    result = asyncio.run(gather_doubled(numbers))
+    print("Part 1:", result)
+
+    # PART 2: Test fastest
+    jobs = [
+        ("Pizza", 4),
+        ("Burger", 1),
+        ("Pasta", 3)
+    ]
+    result = asyncio.run(fastest(jobs))
+    print("Part 2:", result)
+
+    # PART 3: Test echo_once
+    # Requires an echo server already running on localhost:5000.
+    # result = echo_once("localhost", 5000, "Hello!")
+    # print("Part 3:", result)
 
 
 if __name__ == "__main__":
